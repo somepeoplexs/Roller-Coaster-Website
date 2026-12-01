@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claim Your Coaster Seat</title>
+<meta name="description" content="100,000 seats. The ride won't start until every one is full. Put your Instagram handle on yours.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Fira+Sans:wght@400;600;800;900&display=swap" rel="stylesheet">
+<script>
+/* ================= SETTINGS: fill these in (see README.md) ================= */
+window.CONFIG = {
+  supabaseUrl: '',      // e.g. https://abcdxyz.supabase.co
+  supabaseAnonKey: '',  // the "anon public" key from Supabase > Project Settings > API
+  instagram: ''         // your Instagram handle without @, shows a Follow button
+};
+/* =========================================================================== */
+</script>
+<style>
+/* VOICE: a midnight theme-park gate, playful with a creepy edge, the same world as Episode 1.
+   IDEA: the coaster's boarding kiosk: type your handle, the train lights your seat, a pass prints out.
+   PICTURE: the giant coaster at dusk, the train in the station, your seat glowing gold, 0808 pulsing red.
+   COLOUR and TYPE: dusk navy, gold = you, red = only Seat 0808; Archivo Black numbers, Fira Sans words.
+   LAYOUT: one phone-first column: live counter, scene, kiosk, boarding pass, who just boarded, milestones. */
+:root{color-scheme:dark;--bg:#070c24;--ink:#eef2ff;--mute:#9fb0e0;--gold:#ffc94a;--red:#ff3b3b;--card:#0d1638;--line:#22306a;--spring:cubic-bezier(.34,1.56,.64,1);--out:cubic-bezier(.16,1,.3,1)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Fira Sans",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:560px;margin:0 auto;padding:0 16px 48px}
+header{padding:24px 0 6px;text-align:center}
+.ep{font-weight:600;font-size:14px;color:var(--mute);margin:0 0 4px}
+h1{font-family:"Archivo Black",sans-serif;font-weight:400;font-size:clamp(32px,8vw,46px);line-height:1.05;margin:0;text-wrap:balance}
+.lede{color:var(--mute);margin:10px auto 0;max-width:36ch}
+.board{margin:16px auto 0;max-width:420px;background:var(--card);border:2px solid var(--gold);border-radius:18px;padding:10px 16px 12px;text-align:center}
+.board .k{font-weight:800;font-size:13px;color:var(--mute)}
+.count{font-family:"Archivo Black",sans-serif;font-size:34px;color:var(--gold);line-height:1.15;font-variant-numeric:tabular-nums}
+.count small{font-size:18px;color:#c9d3f5}
+.bar{height:8px;background:#060b22;border-radius:9px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffc94a,#ff9f2e);border-radius:9px;transition:width 1.2s var(--out)}
+.next{font-size:13px;color:var(--mute);margin-top:6px}
+.scene{position:relative;margin:16px -16px 0;aspect-ratio:9/10;max-height:560px;background:linear-gradient(180deg,#060b22 0%,#101c46 45%,#25306a 70%,#7a4a78 86%,#d07a5a 100%);overflow:hidden}
+.scene svg{position:absolute;inset:0;width:100%;height:100%;will-change:transform}
+.beam{position:absolute;top:-10%;width:34%;height:120%;background:linear-gradient(180deg,rgba(255,220,120,0) 0%,rgba(255,220,120,.28) 70%,rgba(255,220,120,.5) 100%);clip-path:polygon(42% 0,58% 0,100% 100%,0 100%);opacity:0;pointer-events:none;mix-blend-mode:screen}
+.kiosk{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:20px;margin-top:-34px;position:relative;box-shadow:0 18px 50px rgba(0,0,0,.45)}
+label{display:block;font-weight:800;font-size:17px;margin-bottom:8px}
+.field{display:flex;align-items:center;background:#060b22;border:2px solid #2c3a78;border-radius:14px;padding:0 6px 0 14px;transition:border-color .2s,box-shadow .2s}
+.field:focus-within{border-color:var(--gold);box-shadow:0 0 0 4px rgba(255,201,74,.18)}
+.field.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.at{color:var(--mute);font-weight:800;font-size:18px}
+input{flex:1;background:none;border:0;color:var(--ink);font:600 18px "Fira Sans",sans-serif;padding:14px 6px;outline:none}
+button,.btn{font:900 18px "Fira Sans",sans-serif;border:0;border-radius:14px;cursor:pointer;min-height:48px;padding:0 20px;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.go{position:relative;overflow:hidden;width:100%;margin-top:12px;background:var(--gold);color:#1a1405;transition:transform .15s var(--spring),box-shadow .2s;box-shadow:0 6px 0 #b8861a,0 10px 24px rgba(255,190,60,.25)}
+.go:hover{box-shadow:0 6px 0 #b8861a,0 14px 34px rgba(255,190,60,.45)}
+.go:active{transform:translateY(5px) scale(.98);box-shadow:0 1px 0 #b8861a,0 4px 12px rgba(255,190,60,.25)}
+.go::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);animation:sheen 3.2s 1s infinite}
+@keyframes sheen{0%{left:-60%}35%,100%{left:130%}}
+.go .lbl{position:relative;z-index:1;transition:opacity .2s}
+.go .prog{position:absolute;left:0;bottom:0;height:100%;width:0;background:#ffdf85}
+.go .ties{position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 18px,rgba(26,20,5,.12) 18px 22px);opacity:0}
+.go.loading{cursor:progress}.go.loading::after{animation:none;opacity:0}
+.go.loading .ties{opacity:1;animation:ties .35s linear infinite}
+@keyframes ties{to{background-position:22px 0}}
+.go.done{background:#7fd6ff;box-shadow:0 6px 0 #3a8fb8}
+.hint{font-size:14px;color:var(--mute);margin:10px 0 0}
+.err{color:var(--red);font-weight:600;font-size:15px;margin:8px 0 0;min-height:1em}
+.stage{perspective:900px;margin-top:22px}
+.pass{position:relative;border-radius:22px;overflow:hidden;background:#fff8e6;color:#1a1405;box-shadow:0 18px 50px rgba(0,0,0,.5);display:none;transform-origin:50% 0}
+.pass.show{display:block}
+.ptop{background:var(--gold);padding:14px 20px;display:flex;justify-content:space-between;align-items:center;font-weight:900}
+.ptop span:last-child{font-size:14px;font-weight:800}
+.pbody{padding:18px 20px 8px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px 12px}
+.full{grid-column:1/-1}
+.k{font-size:13px;font-weight:800;color:#7a6a40}
+.v{font-weight:900;font-size:19px;overflow-wrap:anywhere}
+.odo{display:flex;font-family:"Archivo Black",sans-serif;font-size:clamp(42px,12vw,60px);line-height:1;height:1em;overflow:hidden}
+.odo span{display:block;height:1em;overflow:hidden}
+.odo b{display:flex;flex-direction:column;font-weight:400}
+.odo b i{font-style:normal;height:1em}
+.name{font-weight:900;font-size:22px;line-height:1.2;overflow-wrap:anywhere}
+.zone{font-weight:800;font-size:16px;padding:10px 12px;border-radius:12px;background:#ffe9b0}
+.zone.near{background:#ffd6d6;color:#8a0f0f}
+.seatrow{display:flex;align-items:center;gap:12px}
+.stamp{margin:0 10px 0 auto;flex:none;border:3px solid #173a85;color:#173a85;border-radius:9px;padding:2px 8px;font:400 14px "Archivo Black",sans-serif;transform:rotate(-12deg);opacity:0;pointer-events:none;white-space:nowrap}
+.tear{border-top:3px dashed #e2d3a6;margin:10px 20px 0}
+.pfoot{padding:14px 20px 18px;display:flex;gap:10px;flex-wrap:wrap}
+.pfoot button,.pfoot .btn{flex:1 1 160px;background:#1a1405;color:var(--gold)}
+.pfoot .ghost{background:transparent;color:#1a1405;border:2px solid #1a1405}
+.note{font-size:14px;font-weight:700;color:#3d6b1f;padding:0 20px 14px;margin:0;min-height:1em}
+.share{font-size:15px;color:var(--mute);text-align:center;margin:14px 0 0}
+h2{font-family:"Archivo Black",sans-serif;font-weight:400;font-size:26px;line-height:1.1;margin:40px 0 14px}
+.riders{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-weight:700;font-size:15px}
+.chip b{color:var(--gold);font-family:"Archivo Black",sans-serif;font-weight:400;margin-right:6px}
+.chip.new{animation:pop .6s var(--spring)}
+@keyframes pop{from{transform:scale(.4);opacity:0}}
+.empty{color:var(--mute)}
+.miles{display:grid;gap:10px}
+.mile{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:center;background:var(--card);border-radius:16px;padding:14px 16px}
+.mile b{font-family:"Archivo Black",sans-serif;font-weight:400;color:var(--gold);font-size:22px;white-space:nowrap}
+.mile.hit{border:2px solid var(--gold)}
+.warn{margin-top:26px;border:2px solid var(--red);border-radius:16px;padding:14px 16px;color:#ffd1d1}
+.warn strong{color:var(--red)}
+.follow{margin-top:26px;width:100%;background:linear-gradient(90deg,#ff7a3d,#ffc94a);color:#1a1405}
+.fine{font-size:13px;color:var(--mute);margin-top:26px;text-align:center}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}
+.pulse{animation:pulse 1.4s ease-in-out infinite}@keyframes pulse{50%{opacity:.35}}
+.tw{animation:tw 2.4s ease-in-out infinite}@keyframes tw{50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.go::after,.pulse,.tw,.go.loading .ties,.chip.new{animation:none!important}.bar i{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="fx" aria-hidden="true"></canvas>
+<div class="wrap">
+  <header>
+    <p class="ep">Episode 1 · The Giant Roller Coaster</p>
+    <h1>Claim your seat</h1>
+    <p class="lede">100,000 seats. The ride won't start until every one is full. Put your name on yours.</p>
+    <div class="board" id="board" hidden>
+      <div class="k">RIDERS ON BOARD</div>
+      <div class="count"><span id="count">0</span> <small>/ 100,000</small></div>
+      <div class="bar"><i id="bar"></i></div>
+      <div class="next" id="next"></div>
+    </div>
+  </header>
+
+  <div class="scene" id="sceneBox" aria-hidden="true">
+    <svg id="scene" viewBox="0 0 540 600" preserveAspectRatio="xMidYMax slice"></svg>
+    <div class="beam" id="beam"></div>
+  </div>
+
+  <form class="kiosk" id="form" novalidate>
+    <label for="handle">Your Instagram handle</label>
+    <div class="field" id="field"><span class="at">@</span><input id="handle" name="handle" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="31" placeholder="yourname"></div>
+    <p class="err" id="err" role="alert"></p>
+    <button class="go" id="go" type="submit"><span class="prog" id="prog"></span><span class="ties"></span><span class="lbl" id="goLbl">Find my seat</span></button>
+    <p class="hint" id="hint">Only your handle is saved. Never type a password here.</p>
+  </form>
+
+  <div class="stage">
+    <section class="pass" id="pass" aria-live="polite">
+      <div class="ptop"><span>BOARDING PASS</span><span>GIANT COASTER</span></div>
+      <div class="pbody">
+        <div class="full"><div class="k">SEAT</div><div class="seatrow"><div class="odo" id="odo" aria-label=""></div><div class="stamp" id="stamp">BOARDED</div></div></div>
+        <div class="full"><div class="k">RIDER</div><div class="name" id="pName"></div></div>
+        <div><div class="k">CAR</div><div class="v" id="pCar"></div></div>
+        <div><div class="k">ROW</div><div class="v" id="pRow"></div></div>
+        <div class="zone full" id="pZone"></div>
+      </div>
+      <div class="tear"></div>
+      <div class="pfoot">
+        <button type="button" id="copy">Copy my comment</button>
+        <button type="button" class="ghost" id="again">Another handle</button>
+      </div>
+      <p class="note" id="note"></p>
+    </section>
+  </div>
+  <p class="share" id="shareTip" hidden>Screenshot your pass, post it to your story, and comment your seat on the Reel.</p>
+
+  <section id="ridersBox" hidden>
+    <h2>Just boarded</h2>
+    <div class="riders" id="riders"><span class="empty">Nobody yet. Be the first one on.</span></div>
+  </section>
+
+  <h2>When the train fills up</h2>
+  <div class="miles">
+    <div class="mile" data-at="1000"><b>1,000</b><span>The lights flash on.</span></div>
+    <div class="mile" data-at="10000"><b>10,000</b><span>The chain starts climbing the first hill.</span></div>
+    <div class="mile" data-at="100000"><b>100,000</b><span>We take the biggest drop on Earth.</span></div>
+  </div>
+
+  <div class="warn"><strong>Seat 0808 is not available.</strong> Its safety bar was already locked when we got here. Nobody's in it. It's still swinging.</div>
+  <a class="btn follow" id="follow" hidden target="_blank" rel="noopener">Follow to fill the train</a>
+  <p class="fine" id="fine"></p>
+</div>
+
+<script>
+{
+const C = window.CONFIG || {};
+const LIVE = !!(C.supabaseUrl && C.supabaseAnonKey);
+const $ = (id) => document.getElementById(id);
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const sleep = (ms) => new Promise((r) => setTimeout(r, RM ? 0 : ms));
+const fmt4 = (n) => String(n).padStart(4, '0');
+
+/* ---------------- data ---------------- */
+const API = LIVE ? C.supabaseUrl.replace(/\/$/, '') + '/rest/v1/riders' : '';
+const H = LIVE ? {apikey: C.supabaseAnonKey, Authorization: 'Bearer ' + C.supabaseAnonKey, 'Content-Type': 'application/json'} : {};
+async function findRider(h) {
+  const r = await fetch(`${API}?select=handle,seat&handle=eq.${encodeURIComponent(h)}`, {headers: H});
+  if (!r.ok) throw new Error('read');
+  return (await r.json())[0] || null;
+}
+async function claim(h) {
+  const existing = await findRider(h);
+  if (existing) return {...existing, back: true};
+  const r = await fetch(API, {method: 'POST', headers: {...H, Prefer: 'return=representation'}, body: JSON.stringify({handle: h})});
+  if (r.status === 409) return {...(await findRider(h)), back: true};
+  if (!r.ok) throw new Error('write');
+  return (await r.json())[0];
+}
+async function stats() {
+  const r = await fetch(`${API}?select=handle,seat&order=seat.desc&limit=18`, {headers: {...H, Prefer: 'count=exact'}});
+  if (!r.ok) throw new Error('stats');
+  const total = Number((r.headers.get('content-range') || '').split('/')[1]) || 0;
+  return {total, recent: await r.json()};
+}
+function hashSeat(h) {
+  let x = 0x811c9dc5;
+  for (const ch of h) { x ^= ch.codePointAt(0); x = Math.imul(x, 0x01000193) >>> 0; }
+  const s = (x % 99999) + 1;
+  return s === 808 ? 809 : s;
+}
+
+/* ---------------- scene ---------------- */
+const svg = $('scene');
+const CARS = 9, RED_CAR = 6, carX = (i) => 270 - i * 34;
+let youCar = -1;
+function drawScene(lit = 1) {
+  let s = '<defs><radialGradient id="g" r="0.5"><stop offset="0" stop-color="#ffc94a" stop-opacity=".6"/><stop offset="1" stop-color="#ffc94a" stop-opacity="0"/></radialGradient><radialGradient id="r" r="0.5"><stop offset="0" stop-color="#ff3b3b" stop-opacity=".6"/><stop offset="1" stop-color="#ff3b3b" stop-opacity="0"/></radialGradient></defs>';
+  for (let i = 0; i < 60; i++) s += `<circle class="tw" style="animation-delay:${(i % 7) * 0.3}s" cx="${(i * 97) % 540}" cy="${(i * 53) % 330}" r="${0.6 + (i % 4) * 0.4}" fill="#dfe6ff" opacity=".7"/>`;
+  s += '<circle cx="96" cy="120" r="28" fill="#f4ecd2" opacity=".9"/>';
+  const hill = 'M-20 470 L250 470 Q300 470 312 420 L372 90 Q382 46 420 44 Q452 46 458 92 L492 400 Q502 470 560 470';
+  for (let x = 260; x < 540; x += 18) s += `<line x1="${x}" y1="470" x2="${x}" y2="${x < 372 ? 470 - (x - 260) * 3.4 : x < 460 ? 60 : 60 + (x - 460) * 4.2}" stroke="#26336a" stroke-width="3"/>`;
+  s += `<path d="${hill}" fill="none" stroke="#3a4680" stroke-width="10" stroke-dasharray="2 7"/><path d="${hill}" fill="none" stroke="#9aa8d8" stroke-width="8"/><path d="${hill}" fill="none" stroke="#141d48" stroke-width="4"/>`;
+  s += '<circle cx="150" cy="330" r="80" fill="none" stroke="#9aa8d8" stroke-width="8"/><circle cx="150" cy="330" r="80" fill="none" stroke="#141d48" stroke-width="4"/>';
+  for (let i = 0; i < 22; i++) {
+    const a = i / 22 * Math.PI * 2, on = i / 22 < lit;
+    s += `<circle class="bulb ${on ? 'tw' : ''}" data-i="${i}" style="animation-delay:${i * 0.11}s" cx="${150 + Math.cos(a) * 80}" cy="${330 + Math.sin(a) * 80}" r="3.4" fill="${on ? (i % 3 ? '#ffc94a' : '#7fd6ff') : '#323c70'}"/>`;
+  }
+  s += '<rect x="-10" y="478" width="560" height="140" fill="#080d24"/><rect x="10" y="404" width="300" height="8" rx="3" fill="#1a2552"/>';
+  [16, 110, 204, 300].forEach((x) => (s += `<rect x="${x}" y="410" width="6" height="62" fill="#1a2552"/>`));
+  s += '<g id="train">';
+  for (let i = 0; i < CARS; i++) {
+    const x = carX(i), you = i === youCar, red = i === RED_CAR;
+    if (you) s += `<circle id="youGlow" cx="${x}" cy="446" r="46" fill="url(#g)"/>`;
+    if (red) s += `<circle class="pulse" cx="${x}" cy="446" r="40" fill="url(#r)"/>`;
+    s += `<rect x="${x - 15}" y="452" width="30" height="13" rx="4" fill="${i ? '#2a66d9' : '#3a7cf0'}" stroke="#9cc0ff" stroke-width="1.2"/><rect x="${x - 15}" y="461" width="30" height="3" fill="#ffc94a" opacity=".85"/>`;
+    s += `<rect ${you ? 'id="youSeat"' : ''} x="${x - 12}" y="438" width="9" height="15" rx="3" fill="${you ? '#ffc94a' : red ? '#5a0d18' : '#1b2858'}" stroke="${red ? '#ff3b3b' : you ? '#fff' : '#3d56a6'}" stroke-width="1.2"/>`;
+    s += `<rect x="${x + 3}" y="438" width="9" height="15" rx="3" fill="#1b2858" stroke="#3d56a6" stroke-width="1.2"/>`;
+  }
+  s += '</g>';
+  s += `<text x="${carX(RED_CAR)}" y="428" text-anchor="middle" font-family="Archivo Black" font-size="11" fill="#ff3b3b">0808</text>`;
+  if (youCar >= 0) s += `<text id="youTag" x="${carX(youCar)}" y="${youCar === RED_CAR - 1 ? 414 : 428}" text-anchor="middle" font-family="Archivo Black" font-size="12" fill="#ffc94a">YOU</text>`;
+  svg.innerHTML = s;
+}
+
+/* ---------------- particles ---------------- */
+const fx = $('fx'), ctx = fx.getContext('2d');
+let parts = [], raf = 0;
+function burst(x, y, n = 70, spread = 1) {
+  if (RM) return;
+  const cols = ['#ffc94a', '#ff9f2e', '#7fd6ff', '#ffffff', '#3a7cf0'];
+  for (let i = 0; i < n; i++) {
+    const a = Math.random() * Math.PI * 2, v = (4 + Math.random() * 9) * spread;
+    parts.push({x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 6, r: 3 + Math.random() * 5, c: cols[i % cols.length], life: 1, rot: Math.random() * 6, vr: (Math.random() - .5) * .4, sq: Math.random() < .5});
+  }
+  if (!raf) raf = requestAnimationFrame(tick);
+}
+function tick() {
+  const d = devicePixelRatio || 1;
+  if (fx.width !== innerWidth * d) { fx.width = innerWidth * d; fx.height = innerHeight * d; }
+  ctx.setTransform(d, 0, 0, d, 0, 0);
+  ctx.clearRect(0, 0, innerWidth, innerHeight);
+  parts = parts.filter((p) => p.life > 0);
+  for (const p of parts) {
+    p.vy += 0.35; p.vx *= 0.985; p.x += p.vx; p.y += p.vy; p.rot += p.vr; p.life -= 0.012;
+    ctx.save(); ctx.globalAlpha = Math.max(0, p.life); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.fillStyle = p.c;
+    if (p.sq) ctx.fillRect(-p.r, -p.r * 0.5, p.r * 2, p.r); else { ctx.beginPath(); ctx.arc(0, 0, p.r * 0.7, 0, 7); ctx.fill(); }
+    ctx.restore();
+  }
+  raf = parts.length ? requestAnimationFrame(tick) : 0;
+  if (!raf) ctx.clearRect(0, 0, innerWidth, innerHeight);
+}
+
+/* ---------------- odometer ---------------- */
+function setOdo(seat, animate) {
+  const s = fmt4(seat), odo = $('odo');
+  odo.setAttribute('aria-label', 'Seat ' + s);
+  odo.innerHTML = s.split('').map(() => '<span><b>' + Array.from({length: 20}, (_, k) => `<i>${k % 10}</i>`).join('') + '</b></span>').join('');
+  [...odo.querySelectorAll('b')].forEach((b, i) => {
+    const target = 10 + Number(s[i]);
+    const to = `translateY(-${target}em)`;
+    if (!animate || RM) { b.style.transform = to; return; }
+    b.animate([{transform: 'translateY(0)'}, {transform: to}], {duration: 900 + i * 260, easing: 'cubic-bezier(.2,.9,.25,1.12)', fill: 'forwards'});
+  });
+}
+
+/* ---------------- counter ---------------- */
+let shown = 0;
+function setCount(total, animate) {
+  $('board').hidden = false;
+  const from = shown; shown = total;
+  const goal = total < 1000 ? 1000 : total < 10000 ? 10000 : 100000;
+  $('bar').style.width = Math.min(100, (total / goal) * 100) + '%';
+  $('next').textContent = total >= 100000 ? 'The train is full. Hold on.' : `${(goal - total).toLocaleString('en-US')} more until ${goal === 1000 ? 'the lights flash on' : goal === 10000 ? 'the chain starts climbing' : 'the drop'}`;
+  document.querySelectorAll('.mile').forEach((m) => m.classList.toggle('hit', total >= Number(m.dataset.at)));
+  if (!animate || RM || from === total) { $('count').textContent = total.toLocaleString('en-US'); return; }
+  const t0 = performance.now();
+  const step = (t) => { const k = Math.min(1, (t - t0) / 900), e = 1 - Math.pow(1 - k, 3); $('count').textContent = Math.round(from + (total - from) * e).toLocaleString('en-US'); if (k < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+function renderRiders(list, fresh) {
+  $('ridersBox').hidden = false;
+  const box = $('riders');
+  box.textContent = '';
+  if (!list.length) { const e = document.createElement('span'); e.className = 'empty'; e.textContent = 'Nobody yet. Be the first one on.'; box.append(e); return; }
+  for (const r of list) {
+    const c = document.createElement('span'); c.className = 'chip' + (r.handle === fresh ? ' new' : '');
+    const b = document.createElement('b'); b.textContent = fmt4(r.seat);
+    c.append(b, document.createTextNode('@' + r.handle)); box.append(c);
+  }
+}
+async function refresh(fresh) {
+  if (!LIVE) return;
+  try { const s = await stats(); setCount(s.total, true); renderRiders(s.recent, fresh); } catch (e) {}
+}
+
+/* ---------------- the claim sequence ---------------- */
+function zoneFor(seat) {
+  const d = Math.abs(seat - 808);
+  if (d <= 40) return {near: true, text: "You're right beside Seat 0808. Don't look to your left."};
+  if (seat <= 400) return {text: 'Front of the train. First over the drop.'};
+  if (seat % 25 === 0) return {text: 'Loop seat. Upside down, best view of the fireworks.'};
+  if (seat > 90000) return {text: 'Back of the train. You feel the drop the hardest.'};
+  return {text: 'Middle of the train. Fireworks on both sides.'};
+}
+let busy = false;
+async function run(raw) {
+  if (busy) return;
+  const h = raw.trim().replace(/^@+/, '').toLowerCase();
+  const bad = (msg) => { $('err').textContent = msg; $('field').classList.remove('shake'); void $('field').offsetWidth; $('field').classList.add('shake'); };
+  $('err').textContent = '';
+  if (!h) return bad('Type your handle first.');
+  if (h === '0808' || h === 'seat0808') return bad('That seat is already taken. You know that.');
+  if (!/^[a-z0-9._]{1,30}$/.test(h)) return bad('Instagram handles use only letters, numbers, dots and underscores (up to 30).');
+  busy = true;
+  const go = $('go');
+  go.classList.add('loading'); $('goLbl').textContent = 'Boarding…';
+  const prog = $('prog').animate([{width: '0%'}, {width: '85%'}], {duration: RM ? 1 : 1100, easing: 'cubic-bezier(.3,.7,.4,1)', fill: 'forwards'});
+  let res, offline = false;
+  try {
+    const [r] = await Promise.all([LIVE ? claim(h) : Promise.resolve({handle: h, seat: hashSeat(h)}), sleep(1100)]);
+    res = r;
+  } catch (e) {
+    offline = true; res = {handle: h, seat: hashSeat(h)};
+  }
+  prog.cancel();
+  $('prog').animate([{width: '85%'}, {width: '100%'}], {duration: RM ? 1 : 220, fill: 'forwards'});
+  await sleep(220);
+  go.classList.remove('loading'); $('prog').getAnimations().forEach((a) => a.cancel()); go.classList.add('done');
+  $('goLbl').textContent = res.back ? 'Welcome back' : "You're on board";
+  const gr = go.getBoundingClientRect();
+  burst(gr.left + gr.width / 2, gr.top + gr.height / 2, 50, 0.8);
+  await reveal(res, offline);
+  setTimeout(() => { go.classList.remove('done'); $('prog').getAnimations().forEach((a) => a.cancel()); $('goLbl').textContent = 'Find my seat'; }, 2200);
+  busy = false;
+  refresh(h);
+}
+async function reveal(res, offline) {
+  const seat = res.seat, z = zoneFor(seat);
+  youCar = z.near ? RED_CAR - 1 : seat <= 400 ? 0 : 1 + (seat % 4);
+  // 1. lights race around the loop, the camera pushes in on your car, a spotlight lands
+  const sceneBox = $('sceneBox');
+  sceneBox.scrollIntoView({behavior: RM ? 'auto' : 'smooth', block: 'center'});
+  await sleep(350);
+  drawScene(0);
+  const bulbs = [...svg.querySelectorAll('.bulb')];
+  bulbs.forEach((b, i) => setTimeout(() => b.setAttribute('fill', i % 3 ? '#ffc94a' : '#7fd6ff'), RM ? 0 : i * 28));
+  await sleep(bulbs.length * 28);
+  drawScene(1);
+  const ox = (carX(youCar) / 540) * 100, oy = (446 / 600) * 100;
+  svg.style.transformOrigin = `${ox}% ${oy}%`;
+  if (!RM) svg.animate([{transform: 'scale(1)'}, {transform: 'scale(1.9)', offset: .55}, {transform: 'scale(1.9)', offset: .8}, {transform: 'scale(1)'}], {duration: 2300, easing: 'cubic-bezier(.45,0,.2,1)'});
+  const beam = $('beam'), br = sceneBox.getBoundingClientRect(), sr = svg.getBoundingClientRect();
+  beam.style.left = `calc(${((sr.left - br.left) + (carX(youCar) / 540) * sr.width) / br.width * 100}% - 17%)`;
+  if (!RM) beam.animate([{opacity: 0, transform: 'translateX(-60%) rotate(-14deg)'}, {opacity: 1, transform: 'translateX(0) rotate(0)', offset: .4}, {opacity: .9, offset: .8}, {opacity: 0}], {duration: 2300, easing: 'ease-in-out'});
+  const seatEl = $('youSeat'), tag = $('youTag');
+  if (seatEl && !RM) seatEl.animate([{fill: '#1b2858'}, {fill: '#ffffff', offset: .5}, {fill: '#ffc94a'}], {duration: 700, delay: 700, fill: 'backwards'});
+  if (tag && !RM) tag.animate([{transform: 'translateY(14px)', opacity: 0}, {transform: 'translateY(-4px)', opacity: 1, offset: .7}, {transform: 'none', opacity: 1}], {duration: 600, delay: 900, easing: 'cubic-bezier(.34,1.56,.64,1)', fill: 'backwards'});
+  await sleep(1150);
+  const yr = (seatEl || svg).getBoundingClientRect();
+  burst(yr.left + yr.width / 2, yr.top + yr.height / 2, 90, 1);
+  await sleep(1150);
+  // 2. the boarding pass prints out of the kiosk
+  $('pName').textContent = '@' + res.handle;
+  $('pCar').textContent = Math.ceil(seat / 4).toLocaleString('en-US');
+  $('pRow').textContent = (seat - 1) % 4 < 2 ? 'Front' : 'Back';
+  $('pZone').className = 'zone full' + (z.near ? ' near' : '');
+  $('pZone').textContent = z.text;
+  $('stamp').textContent = res.back ? 'ON BOARD' : 'BOARDED';
+  $('note').textContent = offline ? "Couldn't reach the seat list right now, so this pass isn't saved yet. Try again in a minute." : !LIVE ? 'Preview mode: this seat is not saved.' : res.back ? 'This handle was already on board. Same seat as before.' : 'Saved. Your seat is yours.';
+  const pass = $('pass');
+  pass.classList.add('show');
+  setOdo(seat, true);
+  if (!RM) pass.animate([{transform: 'rotateX(-80deg) translateY(-30px)', opacity: 0, clipPath: 'inset(0 0 100% 0 round 22px)'}, {transform: 'rotateX(8deg)', opacity: 1, clipPath: 'inset(0 0 0% 0 round 22px)', offset: .7}, {transform: 'none', opacity: 1, clipPath: 'inset(0 0 0% 0 round 22px)'}], {duration: 900, easing: 'cubic-bezier(.2,.9,.3,1)'});
+  pass.scrollIntoView({behavior: RM ? 'auto' : 'smooth', block: 'center'});
+  const stamp = $('stamp');
+  stamp.animate([{opacity: 0, transform: 'rotate(-12deg) scale(2.4)'}, {opacity: 1, transform: 'rotate(-12deg) scale(.92)', offset: .7}, {opacity: 1, transform: 'rotate(-12deg) scale(1)'}], {duration: RM ? 1 : 420, delay: RM ? 0 : 1500, easing: 'cubic-bezier(.5,0,.75,0)', fill: 'forwards'});
+  if (!RM) setTimeout(() => { pass.animate([{transform: 'translateX(0)'}, {transform: 'translateX(-5px) rotate(-.4deg)'}, {transform: 'translateX(4px)'}, {transform: 'none'}], {duration: 260}); const r = stamp.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2, 40, 0.6); }, 1800);
+  $('shareTip').hidden = false;
+  try { localStorage.setItem('coaster-handle', res.handle); } catch (e) {}
+}
+
+$('form').addEventListener('submit', (e) => { e.preventDefault(); run($('handle').value); });
+$('again').addEventListener('click', () => {
+  const pass = $('pass');
+  const done = () => { pass.classList.remove('show'); $('shareTip').hidden = true; youCar = -1; drawScene(); $('handle').value = ''; $('handle').focus(); };
+  if (RM) return done();
+  pass.animate([{transform: 'none', opacity: 1}, {transform: 'translateY(40px) rotate(3deg)', opacity: 0}], {duration: 300, easing: 'ease-in'}).onfinish = done;
+});
+$('copy').addEventListener('click', async () => {
+  const text = `I'm in Seat ${fmt4(Number($('odo').getAttribute('aria-label').replace(/\D/g, '')))} 🎢 ${$('pName').textContent}`;
+  try { await navigator.clipboard.writeText(text); $('note').textContent = 'Copied. Paste it in the Reel comments.'; }
+  catch (e) { $('note').textContent = 'Comment this on the Reel: ' + text; }
+});
+if (C.instagram && /^[A-Za-z0-9._]{1,30}$/.test(C.instagram)) {
+  const f = $('follow'); f.href = 'https://www.instagram.com/' + C.instagram + '/'; f.textContent = 'Follow @' + C.instagram + ' to fill the train'; f.hidden = false;
+}
+$('fine').textContent = LIVE
+  ? 'Seats are given out in the order people board, so seat 0001 went to the very first rider. Your handle and seat number are shown on this page. Only your handle is stored.'
+  : 'Preview mode: seats are worked out from your handle and are not saved yet.';
+drawScene();
+refresh();
+try { const last = localStorage.getItem('coaster-handle'); if (last) $('handle').value = last; } catch (e) {}
+}
+</script>
+</body>
+</html>
